@@ -114,7 +114,7 @@ function wzRender(same){
     foot={t:'¡Dale!',a:'wzNext()'};
   }else if(st.id==='legal'){
     body='<div class="wz-in"><h2>Antes de empezar</h2>'+
-      '<div class="wz-note">🔒 Tus datos se guardan <b>solo en este dispositivo</b>, cifrados. No hay cuentas ni servidor.<br>Después podés ponerle contraseña desde Ajustes y hacer backups para no perder nada.</div>'+
+      '<div class="wz-note">🔒 Tus datos se guardan <b>solo en este dispositivo</b>, cifrados. No hay cuentas ni servidor.<br>Para entrar no hace falta contraseña. Hacé backups (cifrados con su propia contraseña) para no perder nada.</div>'+
       wzChip('🙋','Soy mayor de 18 años','Si cargo datos de menores, lo hago yo como adulto responsable.',WZ.adult,'wzToggleAdult()')+
       wzChip('📄','Acepto los Términos y la Privacidad','Mangiamo no reemplaza a un profesional: consultá tu dieta con un/a nutricionista.',WZ.terms,'wzToggleTerms()')+
       '<div class="wz-fine"><button type="button" class="wz-link" onclick="lgOpen(\'terms\')">Leer términos</button> · <button type="button" class="wz-link" onclick="lgOpen(\'privacy\')">Leer privacidad</button></div>'+

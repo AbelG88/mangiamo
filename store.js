@@ -3,7 +3,8 @@
    Modos:
    - "device":   clave aleatoria no extraíble guardada en IndexedDB. No pide nada al abrir.
                  Protege de copias del almacenamiento, no de quien use el dispositivo desbloqueado.
-   - "password": la clave sale de una contraseña (PBKDF2) y se pide al abrir. Si se olvida, no hay recuperación.
+   - "password": modo viejo (la clave salía de una contraseña pedida al abrir). Ya no se ofrece: si un dispositivo
+                 lo tiene, se pide la contraseña una última vez y los datos pasan solos al modo "device".
    - "plain":    el navegador no soporta cifrado (sin https o sin WebCrypto); se guarda sin cifrar, como antes.
    La app lee y escribe de forma síncrona contra una caché en memoria (Vault.get / set / del);
    las escrituras se cifran y se guardan enseguida. Antes de recargar la página hay que esperar Vault.flush(). */
@@ -137,7 +138,7 @@ function askPassword(meta){
   return new Promise(function(resolve,reject){
     var fails=0,busy=false;
     overlay('<h1 style="font-size:22px;margin-bottom:6px">🔒 Mangiamo</h1>'+
-      '<p class="mut" style="font-size:14px">Ingresá tu contraseña para abrir la app.</p>'+
+      '<p class="mut" style="font-size:14px">Ingresá tu contraseña <b>una última vez</b>. Mangiamo ya no pide contraseña para entrar: después de abrir, se abre directo. La contraseña queda solo para los backups.</p>'+
       '<input type="password" id="vpw" autocomplete="current-password" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px;margin-bottom:10px">'+
       '<div id="verr"></div>'+
       '<button class="btn pri" id="vgo">Abrir</button>'+
@@ -193,7 +194,9 @@ function init(){
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   var meta=readMeta();
   if(meta&&meta.mode==='password'){
-    return askPassword(meta).then(function(){return finishLoad(key);});
+    return askPassword(meta).then(function(){return finishLoad(key);}).then(function(){
+      return dropPassword().catch(function(e){api.lastError=e;});
+    });
   }
   var hasEnc=lsKeys().some(function(n){var v=lsGet(n);return v&&v.indexOf(TAG)===0;});
   return deviceKey(!hasEnc||!meta).then(function(k){
@@ -213,33 +216,11 @@ function rekey(newKey,newMeta){
     key=newKey;mode=newMeta.mode;api.mode=mode;
   });
 }
-function checkPassword(pw){
-  var m=readMeta();
-  if(!m||m.mode!=='password')return Promise.resolve(false);
-  return derive(pw,b64d(m.salt),m.iter).then(function(k){return dec(k,'check',m.check);}).then(function(s){return s===CHECK;},function(){return false;});
-}
 function done(){rekeying=false;runFlush();}
-function setPassword(pw,oldPw){
-  pw=String(pw||'');
-  if(!supported||mode==='plain')return Promise.reject(new Error('unsupported'));
-  if(pw.length<6)return Promise.reject(new Error('short'));
-  var pre=mode==='password'?checkPassword(oldPw).then(function(ok){if(!ok)throw new Error('badpw');}):Promise.resolve();
-  var salt=crypto.getRandomValues(new Uint8Array(16));
-  return pre.then(runFlush).then(function(){
-    rekeying=true;
-    return derive(pw,salt,ITER);
-  }).then(function(nk){
-    return enc(nk,'check',CHECK).then(function(chk){
-      return rekey(nk,{v:1,mode:'password',salt:b64e(salt),iter:ITER,check:chk});
-    });
-  }).then(function(){return idbDel('device').catch(function(){});}).then(done,function(e){done();throw e;});
-}
-function removePassword(pw){
-  if(mode!=='password')return Promise.reject(new Error('mode'));
-  return checkPassword(pw).then(function(ok){
-    if(!ok)throw new Error('badpw');
-    return runFlush();
-  }).then(function(){
+/* pasa del modo viejo con contraseña al modo "device" (sin clave para entrar) */
+function dropPassword(){
+  if(mode!=='password')return Promise.resolve();
+  return runFlush().then(function(){
     rekeying=true;
     return genKey();
   }).then(function(nk){
@@ -266,9 +247,6 @@ api.set=function(k,v){
 api.del=function(k){delete mem[k];delete dirty[k];lsDel(k);};
 api.keys=function(prefix){return Object.keys(mem).filter(function(k){return k.indexOf(prefix||'')===0;});};
 api.flush=function(){return runFlush();};
-api.setPassword=setPassword;
-api.removePassword=removePassword;
-api.checkPassword=checkPassword;
 api.wipe=wipe;
 
 api.ready=init().catch(function(e){

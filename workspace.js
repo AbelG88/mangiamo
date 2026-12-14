@@ -325,55 +325,15 @@ function openSettings(){
 }
 function wsSwitch(id){wsPut('morfiws_active',id);wsReload(false);}
 
-/* ---------- seguridad: contraseña opcional ---------- */
+/* ---------- seguridad: sin clave para entrar ---------- */
 function wsSecHTML(){
   var h='<div class="cat">🔒 Seguridad</div>';
-  if(Vault.mode==='password'){
-    h+='<div class="mut" style="margin-bottom:8px">Protegido con contraseña: se pide cada vez que abrís la app. Tus datos están cifrados en este dispositivo.</div>'+
-    '<button class="btn" onclick="wsPwUI(\'change\')">Cambiar contraseña</button><button class="btn" onclick="wsPwUI(\'remove\')">Quitar contraseña</button>';
-  }else if(Vault.mode==='device'){
-    h+='<div class="mut" style="margin-bottom:8px">Tus datos están cifrados en este dispositivo, pero quien abra la app en este celu o compu los puede ver. Con una contraseña, se pide al abrir.</div>'+
-    '<button class="btn" onclick="wsPwUI(\'set\')">Agregar contraseña</button>';
+  if(Vault.mode!=='plain'){
+    h+='<div class="mut" style="margin-bottom:8px">Tus datos están cifrados en este dispositivo. Para entrar no hace falta contraseña: la contraseña es solo para el archivo del backup.</div>';
   }else{
     h+='<div class="warn">⚠️ Este navegador no permite cifrar los datos (hace falta abrir la app por https). Se guardan sin cifrar en este dispositivo.</div>';
   }
   return h;
-}
-function wsPwField(id,label,auto){
-  return '<div class="cat">'+label+'</div><input type="password" id="'+id+'" autocomplete="'+auto+'">';
-}
-function wsPwUI(kind){
-  var title={set:'Agregar contraseña',change:'Cambiar contraseña',remove:'Quitar contraseña'}[kind];
-  var h='<div class="bar"><b>🔒 '+title+'</b><button onclick="closeModal()">✕</button></div>';
-  if(kind!=='set')h+=wsPwField('wpo','Contraseña actual','current-password');
-  if(kind!=='remove')h+=wsPwField('wpn','Contraseña nueva (mínimo 6 caracteres)','new-password')+wsPwField('wpr','Repetí la contraseña nueva','new-password');
-  if(kind==='remove')h+='<div class="mut" style="margin-bottom:8px">Sin contraseña, la app se abre directo. Los datos siguen cifrados en este dispositivo.</div>';
-  h+='<div id="wserr"></div><button class="btn pri" id="wpgo" onclick="wsPwGo(\''+kind+'\')">Confirmar</button><button class="btn" onclick="openSettings()">Volver</button>';
-  wsModal(h);
-}
-function wsPwGo(kind){
-  var val=function(id){var e=document.getElementById(id);return e?e.value:'';};
-  var oldPw=val('wpo'),nw=val('wpn'),rep=val('wpr');
-  if(kind!=='remove'){
-    if(nw.length<6)return wsErr('wserr','La contraseña nueva tiene que tener al menos 6 caracteres.');
-    if(nw!==rep)return wsErr('wserr','Las contraseñas nuevas no coinciden.');
-  }
-  if(kind!=='set'&&!oldPw)return wsErr('wserr','Escribí la contraseña actual.');
-  var btn=document.getElementById('wpgo');btn.disabled=true;btn.textContent='Procesando…';
-  var p=kind==='remove'?Vault.removePassword(oldPw):Vault.setPassword(nw,oldPw);
-  p.then(function(){
-    if(kind==='remove'){openSettings();wsToast('Contraseña quitada');}
-    else wsPwWarn();
-  },function(e){
-    btn.disabled=false;btn.textContent='Confirmar';
-    wsErr('wserr',e&&e.message==='badpw'?'La contraseña actual no es correcta.':'No se pudo cambiar la contraseña. Probá de nuevo.');
-  });
-}
-function wsPwWarn(){
-  wsModal('<div class="bar"><b>✅ Contraseña guardada</b></div>'+
-  '<div class="warn">⚠️ <b>Importante:</b> si la olvidás, <b>no hay forma de recuperarla</b>. Vas a perder el acceso a la app en este dispositivo y todos los datos que no tengas en un backup.</div>'+
-  '<p style="font-size:14px">Anotala en un lugar seguro. A partir de ahora la app te la pide cada vez que la abrís.</p>'+
-  '<button class="btn pri" onclick="closeModal()">Entendido</button>');
 }
 function wsRename(){
   var n=wsClean(document.getElementById('wsname').value,30);if(!n)return;
