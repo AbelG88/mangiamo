@@ -408,5 +408,5 @@ function render(){
   wsAfterRender();
   window.scrollTo(0,0);
 }
-if(WS.welcome){wsWelcome();}else{newWheel();render();wsAfterBoot();}
+if(WS.welcome){wsWelcome();}else{newWheel();render();wsAfterBoot();if(typeof lgCheck==='function')lgCheck();}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}

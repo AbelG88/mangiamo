@@ -69,7 +69,7 @@ function bkUI(){
   if(!bkOk()){wsModal('<div class="bar"><b>💾 Hacer backup</b><button onclick="closeModal()">✕</button></div><div class="warn">Este navegador no permite cifrar. Abrí la app por https desde un navegador actualizado.</div>');return;}
   var bar=document.getElementById('bkbar');if(bar)bar.remove();
   wsModal('<div class="bar"><b>💾 Hacer backup</b><button onclick="closeModal()">✕</button></div>'+
-  '<div class="mut" style="margin-bottom:8px">Elegí una contraseña para este archivo. Se la vas a pedir al restaurarlo (puede ser distinta a la de la app).</div>'+
+  '<div class="mut" style="margin-bottom:8px">Elegí una contraseña para este archivo. Se la vas a pedir al restaurarlo. Es solo para el backup: para entrar a Mangiamo no hace falta clave.</div>'+
   '<input type="password" id="bkp1" placeholder="Contraseña del backup" autocomplete="new-password" aria-label="Contraseña del backup">'+
   '<input type="password" id="bkp2" placeholder="Repetila" autocomplete="new-password" aria-label="Repetir contraseña" style="margin-top:8px">'+
   '<div class="warn" style="margin-top:10px">⚠️ Si la olvidás, <b>no hay forma de abrir el backup</b>. Anotala en un lugar seguro.</div>'+
@@ -109,7 +109,7 @@ function bkRemind(){
   if(now-ref<c.days*864e5||(c.snooze&&now<c.snooze))return;
   if(document.getElementById('bkbar'))return;
   var el=document.createElement('div');el.id='bkbar';el.setAttribute('role','status');
-  el.innerHTML='<span>💾 '+(c.last?'Hace '+Math.floor((now-c.last)/864e5)+' días que no hacés un backup.':'Todavía no hiciste ningún backup.')+'</span>'+
+  el.innerHTML='<span>💾 '+(c.last?'Hace '+Math.floor((now-c.last)/864e5)+' días que no hacés un backup.':'Todavía no hiciste ningún backup.')+' Si se borran los datos del navegador, sin backup se pierde todo.'+(c.last?' Acordate de la contraseña del último: sin ella no se abre.':'')+'</span>'+
     '<button onclick="bkUI()">Hacer ahora</button><button class="x" aria-label="Más tarde" onclick="bkLater()">✕</button>';
   document.body.appendChild(el);
 }
